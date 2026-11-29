@@ -19,6 +19,8 @@ if(n==="db")return{collection:c=>cref(c),doc:p=>{const[a,b]=p.split("/");return 
 if(n==="user")return{isOwner:async()=>{const d=await prof("admin");return !!(d&&d.admin)}}}};
 window.SF={me:async()=>{if(!sb)return null;const d=await prof("member");return d?d.member:null},
 claim:async i=>{const s=await G;const{error}=await sb.from("profiles").insert({user_id:s.user.id,member:i});return !error}};
-SF.search=async q=>{q=q.replace(/[%_,()]/g," ").trim();const f=p=>sb.from("docs").select("id,data").eq("coll","catalog").ilike("data->>n",p).limit(60).then(r=>r.data||[]);const[a,b,c]=await Promise.all([f(q+"%"),f("% "+q+"%"),f("%"+q+"%")]);const m=new Map();[...a,...b,...c].forEach(x=>m.set(x.id,x));return[...m.values()]};
+SF.search=async q=>{q=q.trim();const r=await sb.rpc("search_catalog",{q});if(!r.error)return r.data||[];
+const{data}=await sb.from("docs").select("id,data").eq("coll","catalog").ilike("data->>n","%"+q.replace(/[%_,()]/g," ")+"%").limit(60);return data||[]};
+SF.curated=async()=>{const{data}=await sb.from("docs").select("id,data").eq("coll","catalog").not("data->>tk","is",null).limit(300);return data||[]};
 SF.byIds=async ids=>{const{data}=await sb.from("docs").select("id,data").eq("coll","catalog").in("id",ids.slice(0,200));return data||[]};
 })();
