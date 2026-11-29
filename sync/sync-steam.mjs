@@ -1,7 +1,7 @@
 // Met à jour le catalogue Steam (noms + prix en euros) dans Supabase. Garde les valeurs « tk » déjà saisies.
 const {STEAM_KEY:K,SUPABASE_URL:U,SUPABASE_SERVICE_KEY:S}=process.env;
 if(!K||!U||!S)throw new Error("Secrets manquants (STEAM_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY)");
-const sleep=ms=>new Promise(r=>setTimeout(r,ms)),H={apikey:S,Authorization:"Bearer "+S,"Content-Type":"application/json"};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),H={apikey:S,"Content-Type":"application/json",...(S.startsWith("sb_")?{}:{Authorization:"Bearer "+S})};
 async function jget(url){for(let i=1;i<=4;i++){const r=await fetch(url);if(r.ok)return r.json();if(r.status===429||r.status>=500){await sleep(30000*i);continue}throw new Error(r.status+" "+url.split("?")[0])}throw new Error("échec "+url.split("?")[0])}
 async function merge(rows){for(let i=0;i<rows.length;i+=1000){const r=await fetch(U+"/rest/v1/rpc/merge_catalog",{method:"POST",headers:H,body:JSON.stringify({rows:rows.slice(i,i+1000)})});if(!r.ok)throw new Error("Supabase "+r.status+" "+await r.text())}}
 const apps=[];let last=0;
