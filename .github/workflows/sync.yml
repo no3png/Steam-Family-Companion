@@ -26,4 +26,5 @@ jobs:
           STEAM_KEY: ${{ secrets.STEAM_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ITAD_KEY: ${{ secrets.ITAD_KEY }}
           MAX_PRICES: ${{ github.event.inputs.max_prices }}
