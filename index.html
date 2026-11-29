@@ -100,7 +100,7 @@ nav a{cursor:pointer}
 <div class="rt"><a class="hist" href="#historique" data-p="historique">Historique</a><a class="hist" href="#themes" data-p="themes">Thèmes</a></div>
 </header>
 <main id="pg" hidden aria-live="polite"></main>
-<div class="ver" aria-hidden="true">v0.2.0</div>
+<div class="ver" aria-hidden="true">v0.2.1</div>
 <p class="hint">Clique sur une balise pour ouvrir ses branches. Clique ailleurs pour envoyer une impulsion.</p>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -299,8 +299,8 @@ const r=el("li","row bo"+(i===ME?" me":"")),bar=el("div","bar"),f=el("i");r.styl
 r.append(el("span","rk",String(k+1)),col(i),bar,el("b","",fmt(T[i])+" tokens"));LIST.append(r)});return}
 if(page==="historique"){if(!EV.length)none("Aucun événement pour l’instant.");EV.forEach(e=>LIST.append(evRow(e)));return}
 if(page==="catalogue"){INFO.textContent=META?"Prix mis à jour le "+new Date(META).toLocaleString("fr-FR")+".":"Prix non synchronisés pour l’instant : la mise à jour automatique (toutes les 1 h 30) n’est pas encore branchée.";
-const q=Q.trim().toLowerCase(),a=Object.entries(CAT).filter(([,g])=>!q||(g.n||"").toLowerCase().includes(q)).sort((x,y)=>(x[1].n||"").localeCompare(y[1].n||"")).slice(0,60);
-if(!a.length)none(Object.keys(CAT).length?"Aucun jeu ne correspond.":"Le catalogue est vide pour l’instant.");
+const q=Q.trim().toLowerCase(),rk=n=>{n=(n||"").toLowerCase();return n===q?0:n.startsWith(q)?1:n.includes(" "+q)?2:3},nm=g=>g.n||"",a=Object.entries(CAT).filter(([,g])=>q?nm(g).toLowerCase().includes(q):g.tk!=null).sort((x,y)=>q?rk(x[1].n)-rk(y[1].n)||(y[1].p!=null)-(x[1].p!=null)||nm(x[1]).length-nm(y[1]).length||nm(x[1]).localeCompare(nm(y[1])):nm(x[1]).localeCompare(nm(y[1]))).slice(0,60);
+if(!a.length)none(q?"Aucun jeu ne correspond.":"Tape le nom d’un jeu dans la barre de recherche.");
 a.forEach(([id,g])=>LIST.append(card(id,g.n||id)))}
 else{const a=Object.entries(WISH).filter(([,g])=>page!=="liste"||(g.by||[]).includes(LM)).sort((x,y)=>y[1].by.length-x[1].by.length||(x[1].n||"").localeCompare(y[1].n||""));
 if(!a.length)none(page==="liste"?"Aucun jeu dans cette liste pour l’instant.":"Aucun jeu pour l’instant. Ajoute-en depuis le catalogue.");
