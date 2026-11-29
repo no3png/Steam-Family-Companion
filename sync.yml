@@ -1,0 +1,29 @@
+name: Synchro catalogue
+on:
+  schedule:
+    - cron: "0 0,3,6,9,12,15,18,21 * * *"
+    - cron: "30 1,4,7,10,13,16,19,22 * * *"
+  workflow_dispatch:
+    inputs:
+      max_prices:
+        description: "Nombre max de jeux dont on met à jour le prix (test)"
+        required: false
+        default: "300"
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node sync/sync-steam.mjs
+        env:
+          STEAM_KEY: ${{ secrets.STEAM_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          MAX_PRICES: ${{ github.event.inputs.max_prices }}
