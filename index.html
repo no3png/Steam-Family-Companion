@@ -92,6 +92,8 @@ nav a{cursor:pointer}
 .intro header,.intro .hint,.intro .ver{opacity:0}
 header,.ver{transition:opacity .9s}
 @media (prefers-reduced-motion:reduce){header,.ver{transition:none}}
+.ic,.ic.pic{width:112px;height:52px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.ic.pic{background:none}.ic.pic img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -103,7 +105,7 @@ header,.ver{transition:opacity .9s}
 <div class="rt"><a class="hist" href="#historique" data-p="historique">Historique</a><a class="hist" href="#themes" data-p="themes">Thèmes</a></div>
 </header>
 <main id="pg" hidden aria-live="polite"></main>
-<div class="ver" aria-hidden="true">v0.2.3</div>
+<div class="ver" aria-hidden="true">v0.3.0</div>
 <p class="hint">Clique sur une balise pour ouvrir ses branches. Clique ailleurs pour envoyer une impulsion.</p>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -282,7 +284,7 @@ function log(ev){const d={...ev,t:Date.now()};if(DB)DB.collection("events").doc(
 function card(id,n,extra){const g=CAT[id]||{},b=BOUGHT[id],rq=req(id),t=tk(id),mine=((WISH[id]||{}).by||[]).includes(ME),r=el("li","row"+(b?" bought":"")),
 ic=el("div","ic",(n.match(/[A-Za-z0-9]/g)||["?"]).slice(0,2).join("").toUpperCase()),m=el("div","mn"),tt=el("div","tt"),pr=el("div","pr"),
 s=g.p,i=g.ig,lo=s!=null&&i!=null?(i<s?"ig":"st"):"",l1=el("span",lo==="st"?"lo":""),l2=el("span",lo==="ig"?"lo":"");
-ic.style.setProperty("--h",hue(id));tt.append(el("b","",n));if(rq&&!b)tt.append(el("span","mx","×"+rq));m.append(tt);
+ic.style.setProperty("--h",hue(id));{const im=new Image();im.alt="";im.onload=()=>{ic.textContent="";ic.append(im);ic.classList.add("pic")};im.src="https://cdn.cloudflare.steamstatic.com/steam/apps/"+encodeURIComponent(id)+"/header.jpg"}tt.append(el("b","",n));if(rq&&!b)tt.append(el("span","mx","×"+rq));m.append(tt);
 if(b){const d=el("span","bd","Acheté par ");d.append(col(b.by)," · "+dt(b.t)+" · +"+fmt(b.gain)+" tokens");m.append(d)}
 else m.append(el("span","tk",t==null?"Valeur en tokens à définir":t===0?"Gratuit : pas de tokens":fmt(t)+" tokens"+(rq?" × "+rq+" = "+fmt(t*rq):"")));
 if(extra)m.append(extra);
@@ -322,7 +324,7 @@ const r=el("li","row bo"+(i===ME?" me":"")),bar=el("div","bar"),f=el("i");r.styl
 r.append(el("span","rk",String(k+1)),col(i),bar,el("b","",fmt(T[i])+" tokens"));LIST.append(r)});return}
 if(page==="historique"){if(!EV.length)none("Aucun événement pour l’instant.");EV.forEach(e=>LIST.append(evRow(e)));return}
 if(page==="catalogue"){INFO.textContent=META?"Prix mis à jour le "+new Date(META).toLocaleString("fr-FR")+".":"Prix non synchronisés pour l’instant : la mise à jour automatique (toutes les 1 h 30) n’est pas encore branchée.";
-const q=Q.trim().toLowerCase(),rk=n=>{n=(n||"").toLowerCase();return n===q?0:n.startsWith(q)?1:n.includes(" "+q)?2:3},nm=g=>g.n||"",a=(q&&SQ.toLowerCase()===q)?SR.filter(id=>CAT[id]).map(id=>[id,CAT[id]]):Object.entries(CAT).filter(([,g])=>q?nm(g).toLowerCase().includes(q):g.tk!=null).sort((x,y)=>q?rk(x[1].n)-rk(y[1].n)||(y[1].p!=null)-(x[1].p!=null)||nm(x[1]).length-nm(y[1]).length||nm(x[1]).localeCompare(nm(y[1])):nm(x[1]).localeCompare(nm(y[1]))).slice(0,60);
+const q=Q.trim().toLowerCase(),rk=n=>{n=(n||"").toLowerCase();return n===q?0:n.startsWith(q)?1:n.includes(" "+q)?2:3},nm=g=>g.n||"",a=(q&&SQ.toLowerCase()===q)?SR.filter(id=>CAT[id]).map(id=>[id,CAT[id]]):Object.entries(CAT).filter(([,g])=>q?nm(g).toLowerCase().includes(q):(g.tk!=null||g.rv>0)).sort((x,y)=>q?rk(x[1].n)-rk(y[1].n)||(y[1].rv||0)-(x[1].rv||0)||(y[1].p!=null)-(x[1].p!=null)||nm(x[1]).length-nm(y[1]).length||nm(x[1]).localeCompare(nm(y[1])):((y[1].rv||0)-(x[1].rv||0))||nm(x[1]).localeCompare(nm(y[1]))).slice(0,60);
 if(!a.length)none(q?"Aucun jeu ne correspond.":"Tape le nom d’un jeu dans la barre de recherche.");
 a.forEach(([id,g])=>LIST.append(card(id,g.n||id)))}
 else{const a=Object.entries(WISH).filter(([,g])=>page!=="liste"||(g.by||[]).includes(LM)).sort((x,y)=>y[1].by.length-x[1].by.length||(x[1].n||"").localeCompare(y[1].n||""));
@@ -336,7 +338,7 @@ if(!c){DBS=2;endIntro();fill();return}DB=c;DBS=1;startIntro();{const m=await SF.
 const need=()=>{const ids=[...new Set([...Object.keys(WISH),...Object.keys(BOUGHT)])].filter(i=>!CAT[i]);if(ids.length)SF.byIds(ids).then(r=>{r.forEach(x=>CAT[x.id]=x.data);fill()})};
 const sub=(n,f)=>c.collection(n).onSnapshot(s=>{f(s.docs);fill();need()},()=>{});
 sub("wish",d=>{WISH={};d.forEach(x=>WISH[x.id]=x.data())});sub("bought",d=>{BOUGHT={};d.forEach(x=>BOUGHT[x.id]=x.data())});
-c.collection("catalog").limit(500).onSnapshot(s=>{CAT={};s.docs.forEach(x=>CAT[x.id]=x.data());fill()},()=>{});
+
 c.collection("events").orderBy("t","desc").limit(200).onSnapshot(s=>{EV=s.docs.map(x=>x.data());fill()},()=>{});
 c.doc("meta/catalog").onSnapshot(s=>{META=s.exists?s.data().updated:null;fill()},()=>{});fill()}catch(e){DBS=2;endIntro();fill()}})();
 </script>
