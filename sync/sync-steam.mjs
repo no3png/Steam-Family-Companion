@@ -1,32 +1,44 @@
-// Met à jour le catalogue Steam (noms + prix en euros) dans Supabase. Garde les valeurs « tk » déjà saisies.
+// Synchro Steam > Supabase. Garde les jeux « intéressants » (assez d'avis) avec prix, gratuité et avis.
+// Mode complet (FULL=1) : parcourt toute la liste Steam. Sinon : met à jour seulement les jeux déjà gardés.
 const {STEAM_KEY:K,SUPABASE_URL:U,SUPABASE_SERVICE_KEY:S}=process.env;
 if(!K||!U||!S)throw new Error("Secrets manquants (STEAM_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY)");
+const FULL=process.env.FULL==="1",LIMIT=Number(process.env.MAX_GAMES||0),MINREV=Number(process.env.MIN_REVIEWS||50);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),H={apikey:S,"Content-Type":"application/json",...(S.startsWith("sb_")?{}:{Authorization:"Bearer "+S})};
-async function jget(url){for(let i=1;i<=4;i++){const r=await fetch(url);if(r.ok)return r.json();if(r.status===429||r.status>=500){await sleep(30000*i);continue}throw new Error(r.status+" "+url.split("?")[0])}throw new Error("échec "+url.split("?")[0])}
+async function jget(url){for(let i=1;i<=5;i++){const r=await fetch(url);if(r.ok)return r.json();if(r.status===429||r.status>=500){await sleep(20000*i);continue}throw new Error(r.status+" "+url.split("?")[0])}throw new Error("échec "+url.split("?")[0])}
+async function rest(p){const r=await fetch(U+"/rest/v1/"+p,{headers:H});if(!r.ok)throw new Error("Supabase "+r.status+" "+p.split("?")[0]);return r.json()}
+async function ids(q){const out=[];for(let o=0;;o+=1000){const j=await rest(`docs?select=id&${q}&order=id.asc&limit=1000&offset=${o}`);out.push(...j.map(x=>x.id));if(j.length<1000)break}return out}
 async function merge(rows){for(let i=0;i<rows.length;i+=1000){const r=await fetch(U+"/rest/v1/rpc/merge_catalog",{method:"POST",headers:H,body:JSON.stringify({rows:rows.slice(i,i+1000)})});if(!r.ok)throw new Error("Supabase "+r.status+" "+await r.text())}}
-const apps=[];let last=0;
+const known=new Set(await ids("coll=eq.catalog&data->>rv=not.is.null"));
+const must=new Set([...await ids("coll=in.(wish,bought)"),...await ids("coll=eq.catalog&data->>tk=not.is.null")]);
+const names=new Map();let cand;
+if(FULL||!known.size){const apps=[];let last=0;
 for(;;){const j=(await jget(`https://api.steampowered.com/IStoreService/GetAppList/v1/?key=${K}&include_games=true&include_dlc=false&include_software=false&include_videos=false&include_hardware=false&max_results=50000&last_appid=${last}`)).response||{};
-(j.apps||[]).forEach(a=>a.name&&apps.push(a));if(!j.have_more_results)break;last=j.last_appid}
-console.log(apps.length,"jeux trouvés");
-await merge(apps.map(a=>({id:String(a.appid),data:{n:a.name}})));
-const ids=apps.map(a=>a.appid).sort((a,b)=>b-a),max=Math.min(ids.length,Number(process.env.MAX_PRICES||ids.length));let rows=[],done=0;
-for(let i=0;i<max;i+=100){const b=ids.slice(i,i+100);
-try{const j=await jget(`https://store.steampowered.com/api/appdetails?appids=${b.join(",")}&filters=price_overview&cc=fr`);
-for(const id of b){const e=j[id];if(!e||!e.success)continue;const po=e.data&&e.data.price_overview;rows.push({id:String(id),data:{p:po?po.final:null}})}}
-catch(e){console.log("lot ignoré :",e.message)}
-done+=b.length;if(rows.length>=1000||i+100>=max){await merge(rows);rows=[];console.log(done,"/",max,"prix traités")}
-await sleep(1600)}
+(j.apps||[]).forEach(a=>{if(a.name){apps.push(a.appid);names.set(a.appid,a.name)}});if(!j.have_more_results)break;last=j.last_appid}
+console.log(apps.length,"jeux Steam dans la liste");cand=apps.sort((a,b)=>b-a);
+cand=[...new Set([...cand,...[...must].map(Number)])]}
+else cand=[...new Set([...known,...must])].map(Number);
+if(LIMIT)cand=cand.slice(0,LIMIT);
+console.log(FULL||!known.size?"Mode complet":"Mode prix",":",cand.length,"jeux à traiter, seuil d'avis :",MINREV);
+const url=b=>`https://api.steampowered.com/IStoreBrowseService/GetItems/v1?key=${K}&input_json=`+encodeURIComponent(JSON.stringify({ids:b.map(appid=>({appid})),context:{language:"french",country_code:"FR",steam_realm:1},data_request:{include_reviews:true}}));
+let rows=[],kept=0,done=0;
+for(let i=0;i<cand.length;i+=100){const b=cand.slice(i,i+100),j=await jget(url(b)),items=(j.response&&j.response.store_items)||[];
+if(i===0&&!items.length){console.log("Réponse inattendue de GetItems :",JSON.stringify(j).slice(0,500));throw new Error("GetItems vide")}
+for(const it of items){if(!it||!it.appid)continue;const id=String(it.appid),rs=it.reviews&&it.reviews.summary_filtered||{},rv=Number(rs.review_count||0),nm=it.name||names.get(it.appid);
+if(!nm||!(rv>=MINREV||must.has(id)||known.has(id)))continue;
+const po=it.best_purchase_option&&it.best_purchase_option.final_price_in_cents;
+rows.push({id,data:{n:nm,rv,pc:Number(rs.percent_positive||0),p:it.is_free?0:(po!=null?Number(po):null)}});kept++}
+done+=b.length;if(rows.length>=1000||i+100>=cand.length){await merge(rows);rows=[];console.log(done,"/",cand.length,"traités,",kept,"jeux conservés")}
+await sleep(700)}
 const IK=process.env.ITAD_KEY;
 if(IK){try{
 const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status+" "+url.split("?")[0]);return r.json()};
 const shops=await jget(`https://api.isthereanydeal.com/service/shops/v1?key=${IK}&country=FR`),ig=(shops||[]).find(s=>/instant\s*gaming/i.test(s.title||""));
 if(!ig)console.log("Instant Gaming n'est pas couvert par IsThereAnyDeal : pas de prix Instant Gaming");
-else{const rest=async p=>(await fetch(U+"/rest/v1/"+p,{headers:H})).json();
-const want=[...new Set([...(await rest("docs?select=id&coll=in.(wish,bought)")),...(await rest("docs?select=id&coll=eq.catalog&data->>tk=not.is.null&limit=2000"))].map(x=>x.id))];let out=[];
+else{const want=[...new Set([...must])];let out=[];
 for(let i=0;i<want.length;i+=100){const b=want.slice(i,i+100),m=await post(`https://api.isthereanydeal.com/lookup/id/shop/61/v1?key=${IK}`,b.map(x=>"app/"+x)),u=Object.entries(m).filter(([,v])=>v);if(!u.length)continue;
 const pr=await post(`https://api.isthereanydeal.com/games/prices/v3?key=${IK}&country=FR&shops=${ig.id}&capacity=1`,u.map(([,v])=>v));
 for(const g of pr){const k=u.find(([,v])=>v===g.id),d=(g.deals||[])[0];if(k&&d)out.push({id:k[0].replace("app/",""),data:{ig:d.price.amountInt}})}await sleep(500)}
 if(out.length)await merge(out);console.log(out.length,"prix Instant Gaming enregistrés sur",want.length,"jeux")}
 }catch(e){console.log("Instant Gaming ignoré :",e.message)}}
 const r=await fetch(U+"/rest/v1/docs?on_conflict=coll,id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{coll:"meta",id:"catalog",data:{updated:Date.now()}}])});
-if(!r.ok)throw new Error("meta "+r.status);console.log("terminé");
+if(!r.ok)throw new Error("meta "+r.status);console.log("terminé :",kept,"jeux conservés");
