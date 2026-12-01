@@ -8,104 +8,115 @@
 <style>
 :root{--bg:#06080f;color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
-body{background:radial-gradient(900px 600px at 82% 6%,rgba(60,140,150,.17),transparent 70%),radial-gradient(1000px 700px at 6% 100%,rgba(190,110,60,.14),transparent 70%),linear-gradient(#06080f,#0a0f1d 60%,#0d0f1a)}
+body{background:var(--bgi)}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
-header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top,0px)) clamp(14px,3vw,32px) 24px;background:linear-gradient(rgba(6,8,15,.9),rgba(6,8,15,.5) 60%,transparent);font:600 15px "Chakra Petch",system-ui,sans-serif}
-.logo{display:flex;align-items:center;gap:10px;color:#e6f0f8;letter-spacing:.14em}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top,0px)) clamp(14px,3vw,32px) 24px;background:linear-gradient(rgba(var(--bgr),.9),rgba(var(--bgr),.5) 60%,transparent);font:600 15px "Chakra Petch",system-ui,sans-serif}
+.logo{display:flex;align-items:center;gap:10px;color:var(--tx);letter-spacing:.14em}
 .logo svg{width:26px;height:26px}
 nav{display:flex;gap:clamp(14px,2.6vw,32px)}
-nav a{position:relative;color:#8fa3b8;text-decoration:none;padding:6px 2px;cursor:default;opacity:.7}
-nav a[aria-current]{color:#e6f0f8;cursor:pointer;opacity:1}
-nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#78d7cd;box-shadow:0 0 10px rgba(120,215,205,.6)}
+nav a{position:relative;color:var(--mu);text-decoration:none;padding:6px 2px;cursor:default;opacity:.7}
+nav a[aria-current]{color:var(--tx);cursor:pointer;opacity:1}
+nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ac);box-shadow:0 0 10px rgba(var(--acr),.6)}
 header{justify-content:flex-start;gap:12px 36px}
 nav a{cursor:pointer}
-#pg{--a:120,215,205;position:fixed;left:0;right:0;bottom:0;top:68px;z-index:4;overflow:auto;padding:22px clamp(14px,4vw,48px) 90px;background:linear-gradient(rgba(6,8,15,.74),rgba(6,8,15,.5));backdrop-filter:blur(3px);font:600 16px/1.45 "Chakra Petch",system-ui,sans-serif;color:#e6f0f8}
+#pg{--a:var(--acr);position:fixed;left:0;right:0;bottom:0;top:68px;z-index:4;overflow:auto;padding:22px clamp(14px,4vw,48px) 90px;background:linear-gradient(rgba(var(--bgr),.74),rgba(var(--bgr),.5));backdrop-filter:blur(3px);font:600 16px/1.45 "Chakra Petch",system-ui,sans-serif;color:var(--tx)}
 #pg[hidden]{display:none}
 .pw{max-width:940px;margin:0 auto}
 .ph{display:flex;align-items:center;gap:14px;margin:0 0 6px}
 .ph svg{width:34px;height:34px;flex:none}
 .ph h2{margin:0;font:600 28px "Chakra Petch",sans-serif;letter-spacing:.06em;white-space:nowrap}
 .ph::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--a),.7),transparent)}
-.sub{color:#8fa3b8;margin:0 0 18px;max-width:64ch}
-.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px;color:#8fa3b8}
-.who button{font:inherit;color:#e6f0f8;background:rgba(6,8,15,.7);border:1px solid rgba(var(--c),.5);padding:4px 12px;cursor:pointer}
+.sub{color:var(--mu);margin:0 0 18px;max-width:64ch}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px;color:var(--mu)}
+.who button{font:inherit;color:var(--tx);background:rgba(var(--bgr),.7);border:1px solid rgba(var(--c),.5);padding:4px 12px;cursor:pointer}
 .who button.on{background:rgba(var(--c),.22);border-color:rgb(var(--c));box-shadow:0 0 10px rgba(var(--c),.4)}
 .who a{margin-left:auto;color:rgb(var(--a));text-decoration:none;border-bottom:1px solid rgba(var(--a),.5)}
-#pg input{width:100%;max-width:420px;margin:0 0 18px;font:inherit;color:#e6f0f8;background:rgba(6,8,15,.7);border:1px solid rgba(var(--a),.4);padding:9px 12px}
+#pg input{width:100%;max-width:420px;margin:0 0 18px;font:inherit;color:var(--tx);background:rgba(var(--bgr),.7);border:1px solid rgba(var(--a),.4);padding:9px 12px}
 #pg button:focus-visible,#pg a:focus-visible,#pg input:focus-visible{outline:2px solid rgb(var(--a));outline-offset:2px}
 .tree{list-style:none;margin:0;padding:0 0 0 30px;position:relative;display:flex;flex-direction:column;gap:10px}
 .tree::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:1px;background:linear-gradient(rgba(var(--a),.65),rgba(var(--a),.08))}
-.row{position:relative;display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 16px;align-items:center;padding:10px 14px;background:rgba(10,14,26,.8);border:1px solid rgba(var(--a),.22);border-left:3px solid rgb(var(--a))}
+.row{position:relative;display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 16px;align-items:center;padding:10px 14px;background:rgba(var(--pnr),.8);border:1px solid rgba(var(--a),.22);border-left:3px solid rgb(var(--a))}
 .row::before{content:"";position:absolute;left:-28px;top:50%;width:25px;height:1px;background:rgba(var(--a),.55)}
 .row::after{content:"";position:absolute;left:-33px;top:calc(50% - 3px);width:6px;height:6px;background:rgb(var(--a))}
 .ic{width:46px;height:46px;display:grid;place-items:center;font-size:15px;color:hsl(var(--h) 60% 72%);background:hsl(var(--h) 45% 24%/.55);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
 .mn{display:flex;flex-direction:column;gap:3px;min-width:0}
 .mn b{font-weight:600;overflow-wrap:anywhere}
-.mn a{color:#8fa3b8;font-size:13px;width:fit-content}
+.mn a{color:var(--mu);font-size:13px;width:fit-content}
 .pr{display:grid;gap:1px;font-size:14px;min-width:168px}
-.pr span{display:flex;justify-content:space-between;gap:12px;color:#8fa3b8}
-.pr em{font-style:normal;color:#e6f0f8}.pr .lo em{color:#78d7cd}
-.add{font:inherit;color:#e6f0f8;background:none;border:1px solid rgba(var(--a),.7);padding:6px 12px;cursor:pointer;white-space:nowrap}
+.pr span{display:flex;justify-content:space-between;gap:12px;color:var(--mu)}
+.pr em{font-style:normal;color:var(--tx)}.pr .lo em{color:var(--ac)}
+.add{font:inherit;color:var(--tx);background:none;border:1px solid rgba(var(--a),.7);padding:6px 12px;cursor:pointer;white-space:nowrap}
 .add:hover{background:rgba(var(--a),.14)}.add.on{background:rgba(var(--a),.24);border-color:rgb(var(--a))}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips span{font-size:13px;padding:0 9px;border:1px solid rgb(var(--c));color:rgb(var(--c))}
-.empty{color:#8fa3b8;padding:18px;border:1px dashed #4a5a70}
-#toast{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:9;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 28px);padding:10px 16px;background:rgba(10,14,26,.96);border:1px solid #78d7cd;font:600 15px "Chakra Petch",system-ui,sans-serif;color:#e6f0f8;transition:opacity .25s,transform .25s}
+.empty{color:var(--mu);padding:18px;border:1px dashed #4a5a70}
+#toast{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:9;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 28px);padding:10px 16px;background:rgba(var(--pnr),.96);border:1px solid var(--ac);font:600 15px "Chakra Petch",system-ui,sans-serif;color:var(--tx);transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast a{color:#78d7cd}
+#toast a{color:var(--ac)}
 @media (max-width:640px){.row{grid-template-columns:auto 1fr}.pr,.add{grid-column:1/-1}.ph h2{font-size:22px;white-space:normal}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
-.ver{position:fixed;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));font:600 12px "Chakra Petch",system-ui,sans-serif;letter-spacing:.08em;color:#e6f0f8;opacity:.28;pointer-events:none;user-select:none}
+.ver{position:fixed;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));font:600 12px "Chakra Petch",system-ui,sans-serif;letter-spacing:.08em;color:var(--tx);opacity:.28;pointer-events:none;user-select:none}
 @media (max-width:620px){header{padding-bottom:14px}nav{width:100%;overflow-x:auto;gap:20px}}
 .hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:14px system-ui,sans-serif;color:rgba(160,185,205,.7);pointer-events:none;animation:out 1s 8s forwards}
 @keyframes out{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.hint{animation:none}}
 .rt{margin-left:auto;display:flex;gap:clamp(14px,2.6vw,32px)}
-.hist{position:relative;color:#8fa3b8;text-decoration:none;padding:6px 2px;opacity:.7;cursor:pointer}
-.hist[aria-current]{color:#e6f0f8;opacity:1}
-.hist[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#78d7cd;box-shadow:0 0 10px rgba(120,215,205,.6)}
+.hist{position:relative;color:var(--mu);text-decoration:none;padding:6px 2px;opacity:.7;cursor:pointer}
+.hist[aria-current]{color:var(--tx);opacity:1}
+.hist[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ac);box-shadow:0 0 10px rgba(var(--acr),.6)}
 .who button.chg{border:1px solid rgba(var(--a),.6);background:none}
 .tt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mx{font-size:13px;padding:0 8px;border:1px solid #ffb35c;color:#ffb35c}
-.tk,.bd{font-size:13px;color:#8fa3b8}
-.row.bought{opacity:.8;border-left-color:#8fa3b8}
+.mx{font-size:13px;padding:0 8px;border:1px solid var(--wm);color:var(--wm)}
+.tk,.bd{font-size:13px;color:var(--mu)}
+.row.bought{opacity:.8;border-left-color:var(--mu)}
 .ac{display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.ac .ghost{font:inherit;font-size:13px;color:#8fa3b8;background:none;border:1px solid rgba(143,163,184,.45);padding:3px 10px;cursor:pointer}
+.ac .ghost{font:inherit;font-size:13px;color:var(--mu);background:none;border:1px solid rgba(var(--mur),.45);padding:3px 10px;cursor:pointer}
 .bo{grid-template-columns:34px 130px 1fr auto}
 .bo.me{background:rgba(var(--a),.12)}
 .rk{font-size:22px;color:rgb(var(--a))}
-.bar{height:6px;background:rgba(143,163,184,.2)}.bar i{display:block;height:100%}
+.bar{height:6px;background:rgba(var(--mur),.2)}.bar i{display:block;height:100%}
 .ev{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.dt{color:#8fa3b8;font-size:14px}
+.dt{color:var(--mu);font-size:14px}
 #md,#lg{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(4,6,12,.7);backdrop-filter:blur(4px);padding:18px}
 #md[hidden]{display:none}
-.mb{width:min(460px,100%);background:rgba(10,14,26,.97);border:1px solid #78d7cd;padding:22px;font:600 16px/1.45 "Chakra Petch",system-ui,sans-serif;color:#e6f0f8}
+.mb{width:min(460px,100%);background:rgba(var(--pnr),.97);border:1px solid var(--ac);padding:22px;font:600 16px/1.45 "Chakra Petch",system-ui,sans-serif;color:var(--tx)}
 .mb h3{margin:0 0 4px;font:600 24px "Chakra Petch",sans-serif}
 .mb .sub{margin:0}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.pick button{font:inherit;color:#e6f0f8;background:rgba(6,8,15,.7);border:1px solid rgba(var(--c),.6);border-left:4px solid rgb(var(--c));padding:10px 12px;cursor:pointer;text-align:left}
+.pick button{font:inherit;color:var(--tx);background:rgba(var(--bgr),.7);border:1px solid rgba(var(--c),.6);border-left:4px solid rgb(var(--c));padding:10px 12px;cursor:pointer;text-align:left}
 .pick button:hover,.pick button:focus-visible{background:rgba(var(--c),.2);outline:2px solid rgb(var(--c));outline-offset:2px}
-.rem{display:flex;gap:8px;align-items:center;color:#8fa3b8;font-size:14px;margin-bottom:12px}
-.skip{font:inherit;background:none;border:0;color:#8fa3b8;text-decoration:underline;cursor:pointer;padding:0}
+.rem{display:flex;gap:8px;align-items:center;color:var(--mu);font-size:14px;margin-bottom:12px}
+.skip{font:inherit;background:none;border:0;color:var(--mu);text-decoration:underline;cursor:pointer;padding:0}
 @media (max-width:640px){.bo{grid-template-columns:30px 1fr}.bo .bar,.bo>b{grid-column:1/-1}}
 .intro header,.intro .hint,.intro .ver{opacity:0}
 header,.ver{transition:opacity .9s}
 @media (prefers-reduced-motion:reduce){header,.ver{transition:none}}
 .ic,.ic.pic{width:112px;height:52px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .ic.pic{background:none}.ic.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.lg1{fill:none;stroke:var(--ac);stroke-width:1.6}.lg2{fill:var(--wm)}
+:root{--ac:#78d7cd;--acr:120,215,205;--wm:#ffb35c;--wmr:255,179,92;--tx:#e6f0f8;--mu:#8fa3b8;--mur:143,163,184;--bgr:6,8,15;--pnr:10,14,26;--bgi:radial-gradient(900px 600px at 82% 6%,rgba(60,140,150,.17),transparent 70%),radial-gradient(1000px 700px at 6% 100%,rgba(190,110,60,.14),transparent 70%),linear-gradient(#06080f,#0a0f1d 60%,#0d0f1a)}
+:root[data-theme="ff"]{--ac:#8fc4ff;--acr:143,196,255;--wm:#f2d98a;--wmr:242,217,138;--tx:#eef3ff;--mu:#9fb0d6;--mur:159,176,214;--bgr:8,12,34;--pnr:12,20,56;--bgi:radial-gradient(900px 600px at 50% -5%,rgba(110,150,255,.25),transparent 70%),radial-gradient(900px 700px at 92% 100%,rgba(242,217,138,.10),transparent 70%),linear-gradient(#070b24,#0b1342 60%,#0f1a55)}
+:root[data-theme="op"]{--ac:#f2a65a;--acr:242,166,90;--wm:#6fd3d6;--wmr:111,211,214;--tx:#fbf1e1;--mu:#c9b79c;--mur:201,183,156;--bgr:10,22,36;--pnr:16,32,48;--bgi:radial-gradient(1100px 600px at 50% 100%,rgba(255,150,70,.30),transparent 70%),linear-gradient(#0a1624 0%,#10283a 48%,#2c3446 74%,#6b4636 100%)}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.thc{font:inherit;color:var(--tx);text-align:left;cursor:pointer;background:rgba(var(--pnr),.8);border:1px solid rgba(var(--acr),.3);padding:14px;display:flex;flex-direction:column;gap:6px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.thc:hover,.thc.on{border-color:var(--ac);box-shadow:0 0 14px rgba(var(--acr),.3)}
+.thc b{font-weight:600;font-size:18px}.thc span{color:var(--mu);font-size:14px}
+.thc.on::after{content:"Actif";color:var(--ac);font-size:13px}
+.sw{display:flex;gap:6px}.sw i{width:26px;height:10px}
 </style>
+<script>try{var t=localStorage.getItem("sf-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <div class="vg"></div>
 <header>
-<div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2l9.5 5.5v11L13 24 3.5 18.5v-11z" fill="none" stroke="#78d7cd" stroke-width="1.6"/><path d="M13 8.5l4 4.5-4 4.5-4-4.5z" fill="#ffb35c"/></svg>STEAM FAMILY</div>
+<div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2l9.5 5.5v11L13 24 3.5 18.5v-11z" class="lg1"/><path d="M13 8.5l4 4.5-4 4.5-4-4.5z" class="lg2"/></svg>STEAM FAMILY</div>
 <nav aria-label="Navigation principale"><a href="#accueil" data-p="accueil" aria-current="page">Accueil</a><a href="#catalogue" data-p="catalogue">Catalogue</a><a href="#wishlist" data-p="wishlist">Wishlist commune</a><a href="#tokens" data-p="tokens">Tokens</a></nav>
 <div class="rt"><a class="hist" href="#historique" data-p="historique">Historique</a><a class="hist" href="#themes" data-p="themes">Thèmes</a></div>
 </header>
 <main id="pg" hidden aria-live="polite"></main>
-<div class="ver" aria-hidden="true">v0.3.0</div>
+<div class="ver" aria-hidden="true">v0.4.0</div>
 <p class="hint">Clique sur une balise pour ouvrir ses branches. Clique ailleurs pour envoyer une impulsion.</p>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -125,6 +136,22 @@ let left=false;const bl=()=>{left=true};addEventListener("blur",bl,{once:true});
 try{location.href="steam://openurl/"+web}catch(e){}
 setTimeout(()=>{removeEventListener("blur",bl);if(!left)window.open(web,"_blank","noopener")},1500)}
 let W,H,L,P,B,mx,my,px,py,moved=0,t0=0,R=[],sel=-1;
+// ---- Thèmes : palette du canvas + fond animé (les couleurs de l'interface sont dans le CSS, data-theme) ----
+const THEMES={
+night:{n:"Night City",d:"Réseau nocturne, sarcelle et ambre. Le thème d’origine.",fx:"net",hot:"120,215,205",line:"120,150,190",dot:"150,200,215",pk:"255,179,92",pk2:"255,200,130",ret:"150,230,220",hi:"235,255,252",pn:"6,8,15",tx:"214,228,240",sw:["#78d7cd","#ffb35c","#0a0f1d"]},
+ff:{n:"Cristal",d:"Inspiré de Final Fantasy : éclats de cristal, bleu profond et lueurs dorées.",fx:"crystal",hot:"143,196,255",line:"110,140,220",dot:"170,200,255",pk:"242,217,138",pk2:"255,240,190",ret:"190,215,255",hi:"240,246,255",pn:"8,12,34",tx:"225,235,255",sw:["#8fc4ff","#f2d98a","#0b1342"]},
+op:{n:"Grand Large",d:"Inspiré de One Piece : mer au coucher du soleil et routes de navigation en pointillés.",fx:"sea",hot:"242,166,90",line:"150,180,190",dot:"220,200,170",pk:"111,211,214",pk2:"200,245,245",ret:"250,215,170",hi:"255,236,205",pn:"10,22,36",tx:"251,241,225",dash:[3,7],sw:["#f2a65a","#6fd3d6","#10283a"]}};
+let THID="night";try{const v=localStorage.getItem("sf-theme");if(v&&THEMES[v])THID=v}catch(e){}
+let TH=THEMES[THID];document.documentElement.dataset.theme=THID;
+const FX={
+crystal(dt,ts){const C=FX.c||(FX.c=Array.from({length:16},()=>({x:Math.random(),y:Math.random(),s:14+Math.random()*34,v:.008+Math.random()*.02,r:Math.random()*6.28,w:Math.random()*.4+.1}))),M=FX.m||(FX.m=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),v:.01+Math.random()*.03,p:Math.random()*6.28})));
+C.forEach(c=>{c.y-=c.v*dt;c.r+=c.w*dt*.3;if(c.y<-.1){c.y=1.1;c.x=Math.random()}
+const X=c.x*W,Y=c.y*H,s=c.s,a=.05+.07*(.5+.5*Math.sin(ts/1800+c.r));
+x.fillStyle=`rgba(${TH.hot},${a})`;x.strokeStyle=`rgba(${TH.hot},${a*2.2})`;x.lineWidth=1;
+x.beginPath();x.moveTo(X,Y-s*1.6);x.lineTo(X+s*.55,Y);x.lineTo(X,Y+s*1.6);x.lineTo(X-s*.55,Y);x.closePath();x.fill();x.stroke();
+x.beginPath();x.moveTo(X,Y-s*1.6);x.lineTo(X,Y+s*1.6);x.stroke()});
+M.forEach(m=>{m.y-=m.v*dt;if(m.y<-.05){m.y=1.05;m.x=Math.random()}x.fillStyle=`rgba(${TH.pk},${.25+.25*Math.sin(ts/900+m.p)})`;x.fillRect(m.x*W+Math.sin(ts/2000+m.p)*8,m.y*H,2,2)})},
+sea(dt,ts){[0,1,2].forEach(i=>{const amp=8+i*5,y0=H*.78+i*H*.06,sp=ts/(2600-i*500);x.fillStyle=`rgba(${6+i*2},${24+i*6},${40+i*8},${.45+i*.18})`;x.beginPath();x.moveTo(0,H);for(let X=0;X<=W;X+=24)x.lineTo(X,y0+Math.sin(X/130+sp+i)*amp);x.lineTo(W,H);x.closePath();x.fill()})}};
 // Animation d'entrée : une grosse boule se divise en six boules qui rejoignent les balises (une fois par visite).
 const cl01=v=>Math.max(0,Math.min(1,v)),ez3=v=>1-(1-v)**3;
 let IN=null;try{if(!RM&&!sessionStorage.getItem("sf-intro")){IN={t:0,go:0,rp:0};document.body.classList.add("intro")}}catch(e){}
@@ -174,7 +201,7 @@ x.font='600 14px "Chakra Petch",ui-monospace,monospace';x.textBaseline="middle";
 g.n.forEach((n,i)=>{const v=ez(cl((e-.7-i*.06)/.3));if(v<=0)return;
 const on=b.tab===i,hv=px>=n.x0&&px<=n.x1&&Math.abs(py-n.y)<20,R0=15*v;
 x.save();x.globalAlpha=v;
-hex(n.x,n.y,R0);x.fillStyle=on?`rgba(${b.c},.3)`:"rgba(6,8,15,.92)";x.fill();x.strokeStyle=`rgb(${b.c})`;x.lineWidth=hv||on?2.2:1.5;x.stroke();
+hex(n.x,n.y,R0);x.fillStyle=on?`rgba(${b.c},.3)`:`rgba(${TH.pn},.92)`;x.fill();x.strokeStyle=`rgb(${b.c})`;x.lineWidth=hv||on?2.2:1.5;x.stroke();
 hex(n.x,n.y,R0-5);x.strokeStyle=`rgba(${b.c},.4)`;x.lineWidth=1;x.stroke();
 if(on){hex(n.x,n.y,R0+5);x.strokeStyle=`rgba(${b.c},.45)`;x.stroke()}
 x.strokeStyle=`rgb(${b.c})`;x.lineWidth=1.4;x.beginPath();
@@ -182,7 +209,7 @@ if(i===0){x.arc(n.x,n.y-3.5*v,2.6*v,0,6.283);x.moveTo(n.x-5.5*v,n.y+7*v);x.arc(n
 else if(i===1){for(let q=0;q<10;q++){const rr=(q%2?2.6:6)*v,aa=-Math.PI/2+q*Math.PI/5;x.lineTo(n.x+rr*Math.cos(aa),n.y+rr*Math.sin(aa))}x.closePath()}
 else{x.arc(n.x,n.y,5.5*v,0,6.283);x.moveTo(n.x,n.y-2.4*v);x.lineTo(n.x+2.4*v,n.y);x.lineTo(n.x,n.y+2.4*v);x.lineTo(n.x-2.4*v,n.y);x.closePath()}
 x.stroke();
-x.fillStyle=on||hv?`rgb(${b.c})`:"rgb(214,228,240)";x.fillText(TABS[i],n.x+d*26,n.y+1);x.restore()});
+x.fillStyle=on||hv?`rgb(${b.c})`:`rgb(${TH.tx})`;x.fillText(TABS[i],n.x+d*26,n.y+1);x.restore()});
 x.restore()}
 function draw(dt,ts){
 x.clearRect(0,0,W,H);
@@ -192,13 +219,13 @@ if(IN&&IN.go&&!IN.rp&&it>2.7){IN.rp=1;R.push({x:W/2,y:H/2,r:0,a:.8})}
 R=R.filter(q=>(q.r+=420*dt,q.a=Math.max(0,.9-q.r/1000))>0);
 const lit=(X,Y)=>{let v=0;const d=Math.hypot(X-px,Y-py);if(d<230)v=(1-d/230)**2;
 for(const q of R){const k=Math.abs(Math.hypot(X-q.x,Y-q.y)-q.r);if(k<60)v+=(1-k/60)*q.a}return Math.min(v,1.3)};
-x.globalAlpha=sa;L.forEach((l,li)=>{
+x.globalAlpha=sa;if(FX[TH.fx])FX[TH.fx](dt,ts);L.forEach((l,li)=>{
 const ox=-(px-W/2)*l.d*.03,oy=-(py-H/2)*l.d*.03,N=l.N;
 x.lineWidth=1;
-for(const[a,b]of l.E){const A=N[a],C=N[b],ax=A.x+ox,ay=A.y+oy,bx=C.x+ox,by=C.y+oy,v=lit((ax+bx)/2,(ay+by)/2);
-x.strokeStyle=`rgba(${v>.04?"120,215,205":"120,150,190"},${l.a*(.08+.55*v)})`;
+x.setLineDash(TH.dash||[]);for(const[a,b]of l.E){const A=N[a],C=N[b],ax=A.x+ox,ay=A.y+oy,bx=C.x+ox,by=C.y+oy,v=lit((ax+bx)/2,(ay+by)/2);
+x.strokeStyle=`rgba(${v>.04?TH.hot:TH.line},${l.a*(.08+.55*v)})`;
 x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke()}
-for(const o of N){const X=o.x+ox,Y=o.y+oy,v=lit(X,Y);x.fillStyle=`rgba(150,200,215,${l.a*(.14+.7*v)})`;x.fillRect(X-1,Y-1,2,2)}
+x.setLineDash([]);for(const o of N){const X=o.x+ox,Y=o.y+oy,v=lit(X,Y);x.fillStyle=`rgba(${TH.dot},${l.a*(.14+.7*v)})`;x.fillRect(X-1,Y-1,2,2)}
 for(const p of P){if(p.li!==li)continue;
 let A=N[p.a],C=N[p.b],dx=C.x-A.x,dy=C.y-A.y,len=Math.hypot(dx,dy)||1;
 p.t+=p.sp*dt/len;
@@ -207,9 +234,9 @@ if(nb.length>1)while(nx===prev)nx=nb[(Math.random()*nb.length)|0];
 p.b=nx;p.t=0;if(li===1){const bb=B.find(q=>q.i===p.a);if(bb)bb.p=1}
 A=N[p.a];C=N[p.b];dx=C.x-A.x;dy=C.y-A.y;len=Math.hypot(dx,dy)||1}
 const X=A.x+dx*p.t+ox,Y=A.y+dy*p.t+oy,v=lit(X,Y);
-x.strokeStyle=`rgba(255,179,92,${l.a*(.22+.5*v)})`;x.lineWidth=1.4;
+x.strokeStyle=`rgba(${TH.pk},${l.a*(.22+.5*v)})`;x.lineWidth=1.4;
 x.beginPath();x.moveTo(X,Y);x.lineTo(X-dx/len*14,Y-dy/len*14);x.stroke();
-x.fillStyle=`rgba(255,200,130,${l.a*(.5+.4*v)})`;x.fillRect(X-1.2,Y-1.2,2.4,2.4)}
+x.fillStyle=`rgba(${TH.pk2},${l.a*(.5+.4*v)})`;x.fillRect(X-1.2,Y-1.2,2.4,2.4)}
 });
 x.globalAlpha=ba;const ox=-(px-W/2)*.03,oy=-(py-H/2)*.03;
 B.forEach((b,q)=>{const o=L[1].N[b.i],X=o.x+ox,Y=o.y+oy,d=Math.hypot(X-px,Y-py);
@@ -223,23 +250,23 @@ x.fillStyle=`rgb(${b.c})`;x.beginPath();x.moveTo(X,Y-3.5);x.lineTo(X+3.5,Y);x.li
 const vis=sel>=0&&q!==sel?0:Math.max(b.h,b.g);if(vis>.03){x.save();x.globalAlpha=Math.min(1,vis);x.font='600 15px "Chakra Petch",ui-monospace,monospace';
 const{tw,th,up,tx,ty}=b.geo;
 x.strokeStyle=`rgb(${b.c})`;x.lineWidth=1;x.beginPath();x.moveTo(X,up?Y-9:Y+9);x.lineTo(X,up?ty+th:ty);x.stroke();
-x.fillStyle="rgba(6,8,15,.88)";x.beginPath();x.moveTo(tx,ty);x.lineTo(tx+tw-8,ty);x.lineTo(tx+tw,ty+8);x.lineTo(tx+tw,ty+th);x.lineTo(tx,ty+th);x.closePath();x.fill();x.stroke();
+x.fillStyle=`rgba(${TH.pn},.88)`;x.beginPath();x.moveTo(tx,ty);x.lineTo(tx+tw-8,ty);x.lineTo(tx+tw,ty+8);x.lineTo(tx+tw,ty+th);x.lineTo(tx,ty+th);x.closePath();x.fill();x.stroke();
 x.fillStyle=`rgb(${b.c})`;x.textBaseline="middle";x.fillText(b.nm,tx+11,ty+th/2+1);x.restore()}});
 x.globalAlpha=1;
 if(IN&&IN.go){const t=IN.t,cx=W/2,cy=H*.46,r0=Math.max(44,Math.min(90,Math.min(W,H)*.11)),ap=ez3(cl01(t/.9)),dv=cl01((t-1.1)/.7),R1=r0*ap*(1-.45*dv)*(1+.04*Math.sin(t*6));
-if(dv<1){const g=x.createRadialGradient(cx,cy,0,cx,cy,R1*2.2);g.addColorStop(0,`rgba(235,255,252,${.95*(1-dv)})`);g.addColorStop(.35,`rgba(120,215,205,${.55*(1-dv)})`);g.addColorStop(1,"rgba(120,215,205,0)");
+if(dv<1){const g=x.createRadialGradient(cx,cy,0,cx,cy,R1*2.2);g.addColorStop(0,`rgba(${TH.hi},${.95*(1-dv)})`);g.addColorStop(.35,`rgba(${TH.hot},${.55*(1-dv)})`);g.addColorStop(1,`rgba(${TH.hot},0)`);
 x.fillStyle=g;x.beginPath();x.arc(cx,cy,R1*2.2,0,6.283);x.fill();
-x.strokeStyle=`rgba(190,245,240,${.8*(1-dv)})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R1,0,6.283);x.stroke()}
-if(dv>0&&dv<1){x.strokeStyle=`rgba(120,215,205,${.5*(1-dv)})`;x.lineWidth=1;x.beginPath();x.arc(cx,cy,r0*(1+dv*2),0,6.283);x.stroke()}
+x.strokeStyle=`rgba(${TH.ret},${.8*(1-dv)})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R1,0,6.283);x.stroke()}
+if(dv>0&&dv<1){x.strokeStyle=`rgba(${TH.hot},${.5*(1-dv)})`;x.lineWidth=1;x.beginPath();x.arc(cx,cy,r0*(1+dv*2),0,6.283);x.stroke()}
 B.forEach((b,i)=>{const o=L[1].N[b.i],tx=o.x+ox,ty=o.y+oy,s0=1.3+i*.07,pos=u=>{const k=Math.sin(u*Math.PI)*46*(i%2?1:-1),dx=tx-cx,dy=ty-cy,n=Math.hypot(dx,dy)||1;return[cx+dx*u-dy/n*k,cy+dy*u+dx/n*k]},
 u=ez3(cl01((t-s0)/1.5)),al=cl01((t-1.2)/.25)*(1-cl01((t-s0-1.5)/.35));if(al<=0)return;
 const[X,Y]=pos(u),[X2,Y2]=pos(Math.max(0,u-.07)),rs=9-3*u;
 x.strokeStyle=`rgba(${b.c},${.5*al})`;x.lineWidth=2;x.beginPath();x.moveTo(X2,Y2);x.lineTo(X,Y);x.stroke();
 const g=x.createRadialGradient(X,Y,0,X,Y,rs*4);g.addColorStop(0,`rgba(${b.c},${.85*al})`);g.addColorStop(1,`rgba(${b.c},0)`);x.fillStyle=g;x.beginPath();x.arc(X,Y,rs*4,0,6.283);x.fill();
 x.fillStyle=`rgba(${b.c},${al})`;x.beginPath();x.arc(X,Y,rs*.6,0,6.283);x.fill()})}
-if(moved){const a=ts/2200;x.strokeStyle="rgba(150,230,220,.4)";x.lineWidth=1.3;
+if(moved){const a=ts/2200;x.strokeStyle=`rgba(${TH.ret},.4)`;x.lineWidth=1.3;
 [0,Math.PI].forEach(o=>{x.beginPath();x.arc(px,py,24,a+o,a+o+1.1);x.stroke()});
-x.fillStyle="rgba(150,230,220,.6)";x.fillRect(px-1,py-1,2,2)}
+x.fillStyle=`rgba(${TH.ret},.6)`;x.fillRect(px-1,py-1,2,2)}
 }
 function tick(ts){
 const dt=RM?.016:Math.min((ts-t0)/1000,.05);t0=ts;
@@ -307,16 +334,21 @@ function cancel(id){const b=BOUGHT[id];if(!b)return;delete BOUGHT[id];if(DB)DB.c
 function evRow(e){const r=el("li","row ev");r.append(el("span","dt",dt(e.t)),col(e.who));
 const tx={w:()=>e.a?" a ajouté « "+e.n+" » à sa wishlist":" a retiré « "+e.n+" » de sa wishlist",b:()=>" a acheté « "+e.n+" » et gagné "+fmt(e.gain)+" tokens (×"+e.rq+")",c:()=>" : achat annulé de « "+e.n+" » (−"+fmt(e.gain)+" tokens)"}[e.k];
 r.append(el("span","",tx?tx():""));return r}
+function applyTheme(id,save){if(!THEMES[id])return;THID=id;TH=THEMES[id];document.documentElement.dataset.theme=id;
+if(save){try{localStorage.setItem("sf-theme",id)}catch(e){}if(DB&&window.SF)SF.setTheme(id)}if(!PG.hidden)view()}
+function themeGrid(){const g=el("div","thg");Object.entries(THEMES).forEach(([id,t])=>{const c=el("button","thc"+(id===THID?" on":"")),sw=el("div","sw");
+t.sw.forEach(k=>{const i=el("i");i.style.background=k;sw.append(i)});c.append(sw,el("b","",t.n),el("span","",t.d));
+c.onclick=()=>{applyTheme(id,1);toast("Thème « "+t.n+" » appliqué")};g.append(c)});return g}
 function view(){PG.hidden=page==="accueil";document.querySelectorAll("header a[data-p]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.p===page));
-if(page==="accueil")return;PG.replaceChildren();LIST=INFO=null;PG.style.setProperty("--a",page==="liste"?MC[LM]:"120,215,205");
+if(page==="accueil")return;PG.replaceChildren();LIST=INFO=null;PG.style.setProperty("--a",page==="liste"?MC[LM]:TH.hot);
 const T={catalogue:"Catalogue",wishlist:"Wishlist commune",tokens:"Tokens",historique:"Historique",themes:"Thèmes",liste:"Liste de souhaits · "+NAMES[LM]}[page],
-S={catalogue:"",wishlist:"Les jeux voulus par la bande, avec les membres qui les ont ajoutés.",liste:"Les jeux que "+NAMES[LM]+" a ajoutés à sa wishlist.",tokens:"Chaque achat rapporte les tokens du jeu multipliés par le nombre de membres qui le voulaient.",historique:"Tout ce qui se passe dans la bande, avec la date.",themes:""}[page];
+S={catalogue:"",wishlist:"Les jeux voulus par la bande, avec les membres qui les ont ajoutés.",liste:"Les jeux que "+NAMES[LM]+" a ajoutés à sa wishlist.",tokens:"Chaque achat rapporte les tokens du jeu multipliés par le nombre de membres qui le voulaient.",historique:"Tout ce qui se passe dans la bande, avec la date.",themes:"Choisis l’ambiance du site. Ton choix est gardé sur cet appareil et sur ton compte."}[page];
 const w=el("div","pw"),h=el("div","ph");
 h.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2l13 7.5v15L17 32 4 24.5v-15z" fill="none" stroke-width="1.6" style="stroke:rgb(var(--a))"/><path d="M17 11l6 6-6 6-6-6z" style="fill:rgb(var(--a))"/></svg>';
 h.append(el("h2","",T));w.append(h);INFO=el("p","sub",S);w.append(INFO);
 if(["catalogue","wishlist","liste"].includes(page))w.append(who());
 if(page==="catalogue"){const i=el("input");i.type="search";i.placeholder="Rechercher un jeu";i.setAttribute("aria-label","Rechercher un jeu");i.value=Q;i.oninput=()=>{Q=i.value;fill();if(DB&&window.SF&&Q.trim().length>2){clearTimeout(ST);ST=setTimeout(async()=>{const t=Q.trim(),r=await SF.search(t);r.forEach(x=>CAT[x.id]=x.data);SR=r.map(x=>x.id);SQ=t;fill()},300)}};w.append(i)}
-if(page!=="themes"){LIST=el("ul","tree");w.append(LIST)}PG.append(w);fill()}
+if(page==="themes")w.append(themeGrid());else{LIST=el("ul","tree");w.append(LIST)}PG.append(w);fill()}
 function fill(){if(!LIST)return;LIST.replaceChildren();
 const none=t=>LIST.append(el("li","empty",DBS===0?"Chargement…":DBS===2&&page==="catalogue"?"Base de données indisponible : vérifie ta connexion.":t));
 if(page==="tokens"){const T=totals(),mx=Math.max(1,...T);[0,1,2,3,4,5].sort((a,b)=>T[b]-T[a]||a-b).forEach((i,k)=>{
@@ -334,7 +366,7 @@ function route(){const p=location.hash.slice(1),m=/^liste-([0-5])$/.exec(p);page
 addEventListener("hashchange",route);route();
 (async()=>{try{const c=window.claude&&await claude.use("db"),U=window.claude&&await claude.use("user");
 try{OWNER=!!(U&&await U.isOwner())}catch(e){}
-if(!c){DBS=2;endIntro();fill();return}DB=c;DBS=1;startIntro();{const m=await SF.me();ME=m!=null?m:-1;if(ME<0)setTimeout(ask,IN?3900:0);else view()}SF.curated().then(r=>{r.forEach(x=>CAT[x.id]=x.data);fill()});
+if(!c){DBS=2;endIntro();fill();return}DB=c;DBS=1;startIntro();{const m=await SF.me();ME=m!=null?m:-1;if(ME<0)setTimeout(ask,IN?3900:0);else view()}SF.curated().then(r=>{r.forEach(x=>CAT[x.id]=x.data);fill()});SF.getTheme().then(t=>{if(t&&THEMES[t]){if(t!==THID)applyTheme(t)}else if(THID!=="night")SF.setTheme(THID)});
 const need=()=>{const ids=[...new Set([...Object.keys(WISH),...Object.keys(BOUGHT)])].filter(i=>!CAT[i]);if(ids.length)SF.byIds(ids).then(r=>{r.forEach(x=>CAT[x.id]=x.data);fill()})};
 const sub=(n,f)=>c.collection(n).onSnapshot(s=>{f(s.docs);fill();need()},()=>{});
 sub("wish",d=>{WISH={};d.forEach(x=>WISH[x.id]=x.data())});sub("bought",d=>{BOUGHT={};d.forEach(x=>BOUGHT[x.id]=x.data())});
