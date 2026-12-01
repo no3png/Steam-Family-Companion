@@ -23,4 +23,6 @@ SF.search=async q=>{q=q.trim();const r=await sb.rpc("search_catalog",{q});if(!r.
 const{data}=await sb.from("docs").select("id,data").eq("coll","catalog").ilike("data->>n","%"+q.replace(/[%_,()]/g," ")+"%").limit(60);return data||[]};
 SF.curated=async()=>{const a=await sb.rpc("top_catalog",{n:60}),b=await sb.from("docs").select("id,data").eq("coll","catalog").not("data->>tk","is",null).limit(300);return[...(a.data||[]),...(b.data||[])]};
 SF.byIds=async ids=>{const{data}=await sb.from("docs").select("id,data").eq("coll","catalog").in("id",ids.slice(0,200));return data||[]};
+SF.getTheme=async()=>{if(!sb)return null;const d=await prof("theme");return d&&d.theme||null};
+SF.setTheme=async id=>{const s=await G;await sb.from("profiles").update({theme:id}).eq("user_id",s.user.id)};
 })();
