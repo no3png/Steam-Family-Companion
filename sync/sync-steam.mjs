@@ -29,18 +29,29 @@ const po=it.best_purchase_option&&it.best_purchase_option.final_price_in_cents;
 rows.push({id,data:{n:nm,rv,pc:Number(rs.percent_positive||0),p:it.is_free?0:(po!=null?Number(po):null)}});kept++}
 done+=b.length;if(rows.length>=1000||i+100>=cand.length){await merge(rows);rows=[];console.log(done,"/",cand.length,"traités,",kept,"jeux conservés")}
 await sleep(700)}
+// Meilleur prix d'une clé Steam chez les autres boutiques (IsThereAnyDeal, API v2). Steam lui-même est exclu.
 const IK=process.env.ITAD_KEY;
 if(IK){try{
-const post=async(url,body)=>{for(let i=1;i<=4;i++){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.ok)return r.json();if(r.status===429||r.status>=500){await sleep(15000*i);continue}throw new Error(r.status+" "+url.split("?")[0])}throw new Error("échec "+url.split("?")[0])};
-const all=[...known].sort(),N=Number(process.env.ITAD_BATCH||1500),st=all.length?(Math.floor(Date.now()/5400000)*N)%all.length:0;
+const API="https://api.isthereanydeal.com",HK={"Content-Type":"application/json","ITAD-API-Key":IK};
+const post=async(path,body)=>{for(let i=1;i<=5;i++){const r=await fetch(API+path,{method:"POST",headers:HK,body:JSON.stringify(body)});
+if(r.ok)return r.json();if(r.status===429||r.status>=500){await sleep((Number(r.headers.get("retry-after"))||15*i)*1000);continue}
+throw new Error(r.status+" "+path+" "+(await r.text()).slice(0,200))}throw new Error("échec "+path)};
+const all=[...known].sort(),N=Number(process.env.ITAD_BATCH||6000),st=all.length?(Math.floor(Date.now()/5400000)*N)%all.length:0;
 const rot=all.length?[...all.slice(st,st+N),...(st+N>all.length?all.slice(0,st+N-all.length):[])]:[];
-const want=[...new Set([...must,...rot])];let out=[],found=0;
-for(let i=0;i<want.length;i+=200){const b=want.slice(i,i+200),m=await post(`https://api.isthereanydeal.com/lookup/id/shop/61/v1?key=${IK}`,b.map(x=>"app/"+x)),u=Object.entries(m||{}).filter(([,v])=>v);if(!u.length)continue;
-const pr=await post(`https://api.isthereanydeal.com/games/prices/v3?key=${IK}&country=FR`,u.map(([,v])=>v));
-for(const g of pr||[]){const k=u.find(([,v])=>v===g.id);if(!k)continue;const d=(g.deals||[]).reduce((a,x)=>x&&x.price&&(!a||x.price.amountInt<a.price.amountInt)?x:a,null);
-out.push({id:k[0].replace("app/",""),data:d?{bp:d.price.amountInt,bs:(d.shop&&d.shop.name)||null,bu:d.url||null}:{bp:null,bs:null,bu:null}});if(d)found++}
+const want=[...new Set([...must,...rot])];let out=[],ids=0,withDeals=0,sample=[];
+console.log("IsThereAnyDeal :",want.length,"jeux à comparer");
+for(let i=0;i<want.length;i+=200){const b=want.slice(i,i+200),m=await post("/lookup/id/shop/61/v1",b.map(x=>"app/"+x)),u=Object.entries(m||{}).filter(([,v])=>v);
+if(i===0&&!u.length)console.log("Aucun jeu reconnu sur le premier lot ; réponse :",JSON.stringify(m).slice(0,300));
+ids+=u.length;if(!u.length)continue;
+const pr=await post("/games/prices/v3?country=FR",u.map(([,v])=>v)),byId=new Map(u.map(([k,v])=>[v,k]));
+if(i===0&&!(pr&&pr.length))console.log("Aucun prix renvoyé sur le premier lot ; réponse :",JSON.stringify(pr).slice(0,300));
+for(const g of pr||[]){const k=byId.get(g.id);if(!k)continue;let d=null;
+for(const x of g.deals||[]){if(!x||!x.price||x.price.currency!=="EUR"||!x.shop||x.shop.id===61||!(x.drm||[]).some(y=>y.id===61))continue;if(!d||x.price.amountInt<d.price.amountInt)d=x}
+out.push({id:k.replace("app/",""),data:d?{bp:d.price.amountInt,bs:d.shop.name||null,bu:d.url||null}:{bp:null,bs:null,bu:null}});
+if(d){withDeals++;if(sample.length<3)sample.push(k+" : "+d.shop.name+" "+d.price.amountInt)}}
 await sleep(400)}
-if(out.length)await merge(out);console.log("IsThereAnyDeal :",found,"meilleurs prix trouvés sur",want.length,"jeux traités")
-}catch(e){console.log("IsThereAnyDeal ignoré :",e.message)}}
+if(out.length)await merge(out);
+console.log("IsThereAnyDeal :",ids,"jeux reconnus,",withDeals,"avec une offre hors Steam",sample.length?"; exemples : "+sample.join(" | "):"")
+}catch(e){console.log("IsThereAnyDeal ignoré :",e.message)}}else console.log("ITAD_KEY absente : pas de comparaison de prix")
 const r=await fetch(U+"/rest/v1/docs?on_conflict=coll,id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{coll:"meta",id:"catalog",data:{updated:Date.now()}}])});
 if(!r.ok)throw new Error("meta "+r.status);console.log("terminé :",kept,"jeux conservés");
