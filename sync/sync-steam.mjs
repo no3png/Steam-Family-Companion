@@ -31,14 +31,16 @@ done+=b.length;if(rows.length>=1000||i+100>=cand.length){await merge(rows);rows=
 await sleep(700)}
 const IK=process.env.ITAD_KEY;
 if(IK){try{
-const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status+" "+url.split("?")[0]);return r.json()};
-const shops=await jget(`https://api.isthereanydeal.com/service/shops/v1?key=${IK}&country=FR`),ig=(shops||[]).find(s=>/instant\s*gaming/i.test(s.title||""));
-if(!ig)console.log("Instant Gaming n'est pas couvert par IsThereAnyDeal : pas de prix Instant Gaming");
-else{const want=[...new Set([...must])];let out=[];
-for(let i=0;i<want.length;i+=100){const b=want.slice(i,i+100),m=await post(`https://api.isthereanydeal.com/lookup/id/shop/61/v1?key=${IK}`,b.map(x=>"app/"+x)),u=Object.entries(m).filter(([,v])=>v);if(!u.length)continue;
-const pr=await post(`https://api.isthereanydeal.com/games/prices/v3?key=${IK}&country=FR&shops=${ig.id}&capacity=1`,u.map(([,v])=>v));
-for(const g of pr){const k=u.find(([,v])=>v===g.id),d=(g.deals||[])[0];if(k&&d)out.push({id:k[0].replace("app/",""),data:{ig:d.price.amountInt}})}await sleep(500)}
-if(out.length)await merge(out);console.log(out.length,"prix Instant Gaming enregistrés sur",want.length,"jeux")}
-}catch(e){console.log("Instant Gaming ignoré :",e.message)}}
+const post=async(url,body)=>{for(let i=1;i<=4;i++){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.ok)return r.json();if(r.status===429||r.status>=500){await sleep(15000*i);continue}throw new Error(r.status+" "+url.split("?")[0])}throw new Error("échec "+url.split("?")[0])};
+const all=[...known].sort(),N=Number(process.env.ITAD_BATCH||1500),st=all.length?(Math.floor(Date.now()/5400000)*N)%all.length:0;
+const rot=all.length?[...all.slice(st,st+N),...(st+N>all.length?all.slice(0,st+N-all.length):[])]:[];
+const want=[...new Set([...must,...rot])];let out=[],found=0;
+for(let i=0;i<want.length;i+=200){const b=want.slice(i,i+200),m=await post(`https://api.isthereanydeal.com/lookup/id/shop/61/v1?key=${IK}`,b.map(x=>"app/"+x)),u=Object.entries(m||{}).filter(([,v])=>v);if(!u.length)continue;
+const pr=await post(`https://api.isthereanydeal.com/games/prices/v3?key=${IK}&country=FR`,u.map(([,v])=>v));
+for(const g of pr||[]){const k=u.find(([,v])=>v===g.id);if(!k)continue;const d=(g.deals||[]).reduce((a,x)=>x&&x.price&&(!a||x.price.amountInt<a.price.amountInt)?x:a,null);
+out.push({id:k[0].replace("app/",""),data:d?{bp:d.price.amountInt,bs:(d.shop&&d.shop.name)||null,bu:d.url||null}:{bp:null,bs:null,bu:null}});if(d)found++}
+await sleep(400)}
+if(out.length)await merge(out);console.log("IsThereAnyDeal :",found,"meilleurs prix trouvés sur",want.length,"jeux traités")
+}catch(e){console.log("IsThereAnyDeal ignoré :",e.message)}}
 const r=await fetch(U+"/rest/v1/docs?on_conflict=coll,id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{coll:"meta",id:"catalog",data:{updated:Date.now()}}])});
 if(!r.ok)throw new Error("meta "+r.status);console.log("terminé :",kept,"jeux conservés");
