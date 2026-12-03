@@ -98,6 +98,7 @@ header,.ver{transition:opacity .9s}
 :root{--ac:#78d7cd;--acr:120,215,205;--wm:#ffb35c;--wmr:255,179,92;--tx:#e6f0f8;--mu:#8fa3b8;--mur:143,163,184;--bgr:6,8,15;--pnr:10,14,26;--bgi:radial-gradient(900px 600px at 82% 6%,rgba(60,140,150,.17),transparent 70%),radial-gradient(1000px 700px at 6% 100%,rgba(190,110,60,.14),transparent 70%),linear-gradient(#06080f,#0a0f1d 60%,#0d0f1a)}
 :root[data-theme="ff"]{--ac:#8fc4ff;--acr:143,196,255;--wm:#f2d98a;--wmr:242,217,138;--tx:#eef3ff;--mu:#9fb0d6;--mur:159,176,214;--bgr:8,12,34;--pnr:12,20,56;--bgi:radial-gradient(900px 600px at 50% -5%,rgba(110,150,255,.25),transparent 70%),radial-gradient(900px 700px at 92% 100%,rgba(242,217,138,.10),transparent 70%),linear-gradient(#070b24,#0b1342 60%,#0f1a55)}
 :root[data-theme="op"]{--ac:#f2a65a;--acr:242,166,90;--wm:#6fd3d6;--wmr:111,211,214;--tx:#fbf1e1;--mu:#c9b79c;--mur:201,183,156;--bgr:10,22,36;--pnr:16,32,48;--bgi:radial-gradient(1100px 600px at 50% 100%,rgba(255,150,70,.30),transparent 70%),linear-gradient(#0a1624 0%,#10283a 48%,#2c3446 74%,#6b4636 100%)}
+.pr a{color:var(--mu)}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .thc{font:inherit;color:var(--tx);text-align:left;cursor:pointer;background:rgba(var(--pnr),.8);border:1px solid rgba(var(--acr),.3);padding:14px;display:flex;flex-direction:column;gap:6px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
 .thc:hover,.thc.on{border-color:var(--ac);box-shadow:0 0 14px rgba(var(--acr),.3)}
@@ -124,7 +125,7 @@ header,.ver{transition:opacity .9s}
 <div class="rt"><a class="hist" href="#historique" data-p="historique">Historique</a><a class="hist" href="#themes" data-p="themes">Thèmes</a></div>
 </header>
 <main id="pg" hidden aria-live="polite"></main>
-<div class="ver" aria-hidden="true">v0.5.0</div>
+<div class="ver" aria-hidden="true">v0.5.1</div>
 <p class="hint">Clique sur une balise pour ouvrir ses branches. Clique ailleurs pour envoyer une impulsion.</p>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -345,13 +346,13 @@ function chips(by){const d=el("div","chips");by.forEach(i=>{const s=el("span",""
 function log(ev){const d={...ev,t:Date.now()};if(DB)DB.collection("events").doc(d.t+"-"+((Math.random()*1e4)|0)).set(d).catch(()=>{});else EV.unshift(d)}
 function card(id,n,extra){const g=CAT[id]||{},b=BOUGHT[id],rq=req(id),t=tk(id),mine=((WISH[id]||{}).by||[]).includes(ME),r=el("li","row"+(b?" bought":"")),
 ic=el("div","ic",(n.match(/[A-Za-z0-9]/g)||["?"]).slice(0,2).join("").toUpperCase()),m=el("div","mn"),tt=el("div","tt"),pr=el("div","pr"),
-s=g.p,i=g.ig,lo=s!=null&&i!=null?(i<s?"ig":"st"):"",l1=el("span",lo==="st"?"lo":""),l2=el("span",lo==="ig"?"lo":"");
+s=g.p,i=g.bp,lo=s!=null&&i!=null?(i<s?"ig":"st"):"",l1=el("span",lo==="st"?"lo":""),l2=el("span",lo==="ig"?"lo":"");
 ic.style.setProperty("--h",hue(id));{const im=new Image();im.alt="";im.onload=()=>{ic.textContent="";ic.append(im);ic.classList.add("pic")};im.src="https://cdn.cloudflare.steamstatic.com/steam/apps/"+encodeURIComponent(id)+"/header.jpg"}tt.append(el("b","",n));if(rq&&!b)tt.append(el("span","mx","×"+rq));m.append(tt);
 if(b){const d=el("span","bd","Acheté par ");d.append(col(b.by)," · "+dt(b.t)+" · +"+fmt(b.gain)+" tokens");m.append(d)}
 else m.append(el("span","tk",t==null?"Valeur en tokens à définir":t===0?"Gratuit : pas de tokens":fmt(t)+" tokens"+(rq?" × "+rq+" = "+fmt(t*rq):"")));
 if(extra)m.append(extra);
 const a=el("a","","Fiche Steam");a.href="https://store.steampowered.com/app/"+encodeURIComponent(id);a.target="_blank";a.rel="noopener";m.append(a);
-l1.append(el("i","","Steam"),el("em","",eur(s)));l2.append(el("i","","Instant Gaming"),el("em","",eur(i)));pr.append(l1,l2);
+l1.append(el("i","","Steam"),el("em","",eur(s)));{const nm=g.bs||"Meilleur prix",bi=g.bu&&/^https:\/\//.test(g.bu)?el("a","",nm):el("i","",nm);if(bi.tagName==="A"){bi.href=g.bu;bi.target="_blank";bi.rel="noopener"}l2.append(bi,el("em","",eur(i)))}pr.append(l1,l2);
 const ac=el("div","ac");
 if(!b){const bt=el("button","add"+(mine?" on":""),mine?"Dans ma wishlist":"Ajouter à ma wishlist");bt.onclick=()=>toggle(id,n);ac.append(bt);
 if(OWNER){const x=el("button","ghost","Marquer comme acheté");x.onclick=()=>buy(id,n);ac.append(x)}}
@@ -390,7 +391,7 @@ if(page==="tokens"){const T=totals(),mx=Math.max(1,...T);[0,1,2,3,4,5].sort((a,b
 const r=el("li","row bo"+(i===ME?" me":"")),bar=el("div","bar"),f=el("i");r.style.setProperty("--a",MC[i]);f.style.width=(100*T[i]/mx)+"%";f.style.background="rgb("+MC[i]+")";bar.append(f);
 r.append(el("span","rk",String(k+1)),col(i),bar,el("b","",fmt(T[i])+" tokens"));LIST.append(r)});return}
 if(page==="historique"){if(!EV.length)none("Aucun événement pour l’instant.");EV.forEach(e=>LIST.append(evRow(e)));return}
-if(page==="catalogue"){INFO.textContent=META?"Prix mis à jour le "+new Date(META).toLocaleString("fr-FR")+".":"Prix non synchronisés pour l’instant : la mise à jour automatique (toutes les 1 h 30) n’est pas encore branchée.";
+if(page==="catalogue"){INFO.textContent=META?"Prix mis à jour le "+new Date(META).toLocaleString("fr-FR")+". Comparaison de prix : IsThereAnyDeal.":"Prix non synchronisés pour l’instant : la mise à jour automatique (toutes les 1 h 30) n’est pas encore branchée.";
 const q=Q.trim().toLowerCase(),rk=n=>{n=(n||"").toLowerCase();return n===q?0:n.startsWith(q)?1:n.includes(" "+q)?2:3},nm=g=>g.n||"",a=(q&&SQ.toLowerCase()===q)?SR.filter(id=>CAT[id]).map(id=>[id,CAT[id]]):Object.entries(CAT).filter(([,g])=>q?nm(g).toLowerCase().includes(q):(g.tk!=null||g.rv>0)).sort((x,y)=>q?rk(x[1].n)-rk(y[1].n)||(y[1].rv||0)-(x[1].rv||0)||(y[1].p!=null)-(x[1].p!=null)||nm(x[1]).length-nm(y[1]).length||nm(x[1]).localeCompare(nm(y[1])):((y[1].rv||0)-(x[1].rv||0))||nm(x[1]).localeCompare(nm(y[1]))).slice(0,60);
 if(!a.length)none(q?"Aucun jeu ne correspond.":"Tape le nom d’un jeu dans la barre de recherche.");
 a.forEach(([id,g])=>LIST.append(card(id,g.n||id)))}
