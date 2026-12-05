@@ -1,5 +1,6 @@
 // Synchro Steam > Supabase. Garde les jeux « intéressants » (assez d'avis) avec prix, gratuité et avis.
 // Mode complet (FULL=1) : parcourt toute la liste Steam. Sinon : met à jour seulement les jeux déjà gardés.
+console.log("Synchro v3 : Steam + comparateur IsThereAnyDeal");
 const {STEAM_KEY:K,SUPABASE_URL:U,SUPABASE_SERVICE_KEY:S}=process.env;
 if(!K||!U||!S)throw new Error("Secrets manquants (STEAM_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY)");
 const FULL=process.env.FULL==="1",LIMIT=Number(process.env.MAX_GAMES||0),MINREV=Number(process.env.MIN_REVIEWS||50);
@@ -39,6 +40,7 @@ throw new Error(r.status+" "+path+" "+(await r.text()).slice(0,200))}throw new E
 const all=[...known].sort(),N=Number(process.env.ITAD_BATCH||6000),st=all.length?(Math.floor(Date.now()/5400000)*N)%all.length:0;
 const rot=all.length?[...all.slice(st,st+N),...(st+N>all.length?all.slice(0,st+N-all.length):[])]:[];
 const want=[...new Set([...must,...rot])];let out=[],ids=0,withDeals=0,sample=[];
+try{const sh=await (await fetch(API+"/service/shops/v1?country=FR",{headers:HK})).json(),ig=(Array.isArray(sh)?sh:[]).find(x=>/instant\s*gaming/i.test(x.title||""));console.log("Boutiques suivies par IsThereAnyDeal :",Array.isArray(sh)?sh.length:"?","| Instant Gaming :",ig?"oui (id "+ig.id+")":"non")}catch(e){console.log("Liste des boutiques indisponible :",e.message)}
 console.log("IsThereAnyDeal :",want.length,"jeux à comparer");
 for(let i=0;i<want.length;i+=200){const b=want.slice(i,i+200),m=await post("/lookup/id/shop/61/v1",b.map(x=>"app/"+x)),u=Object.entries(m||{}).filter(([,v])=>v);
 if(i===0&&!u.length)console.log("Aucun jeu reconnu sur le premier lot ; réponse :",JSON.stringify(m).slice(0,300));
